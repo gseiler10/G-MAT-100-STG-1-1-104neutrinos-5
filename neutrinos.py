@@ -11,8 +11,10 @@ def calculate_initial_sums(n, a, h, sd):
 
     sum_v = n * a
     
+    # 1/H = (1/n) * Sum(1/xi) => Sum(1/xi) = n/H
     sum_i = n / h if n > 0 and h != 0 else 0.0
 
+    # sd^2 = (Sum(xi^2)/n) - a^2 => Sum(xi^2) = n * (sd^2 + a^2)
     sum_s = n * (sd**2 + a**2)
 
     if sum_s < 0:
@@ -34,11 +36,13 @@ def update_statistics(n, sum_v, sum_i, sum_s, new_value):
 
     sd_squared = q_new**2 - a_new**2
     
+    # Sécurité contre les erreurs d'arrondi
     sd_new = math.sqrt(max(0.0, sd_squared))
 
     return n_new, a_new, h_new, sd_new, q_new, sum_v_new, sum_i_new, sum_s_new
 
 def print_results(n, a, h, sd, q):
+    # Formatage strict à 2 décimales comme dans l'exemple
     print(f"Number of values:\n{n}")
     print(f"Standard deviation:\n{sd:.2f}")
     print(f"Arithmetic mean:\n{a:.2f}")
@@ -68,10 +72,12 @@ def main():
         h_current = float(sys.argv[3])
         sd_current = float(sys.argv[4])
         
+        # Initialisation des sommes et vérification de la cohérence des arguments
         sum_v, sum_i, sum_s = calculate_initial_sums(n_current, a_current, h_current, sd_current)
         q_current = math.sqrt(sd_current**2 + a_current**2) if n_current > 0 else 0.0
             
     except (ValueError, ZeroDivisionError):
+        # Capture toutes les erreurs de format (non-numérique) ou de cohérence (négatif, h=0)
         sys.exit(84)
         
     
@@ -85,14 +91,16 @@ def main():
                 continue
 
             if line.upper() == "END":
-                break
+                sys.exit(0) # Sortie normale (code 0)
 
             try:
                 new_value = float(line)
+                # La vitesse doit être positive (n > 0)
                 if new_value <= 0: 
                     sys.exit(84)
                     
             except ValueError:
+                # Saisie qui n'est ni un nombre ni "END"
                 sys.exit(84)
 
             (n_current, a_current, h_current, sd_current, q_current, 
@@ -102,7 +110,7 @@ def main():
             print_results(n_current, a_current, h_current, sd_current, q_current)
             
         except (EOFError, KeyboardInterrupt):
-            break
+            sys.exit(0) # Sortie propre si Ctrl+D ou Ctrl+C est utilisé
         except Exception:
             sys.exit(84)
 
